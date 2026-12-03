@@ -1,7 +1,6 @@
 const supabaseUrl = 'https://cfgtyyyprsrgdvoogodi.supabase.co';
 const supabaseAnonKey = 'sb_publishable_LQaPDrEQblzwBWjmh4NPhA_K7mPtqaP';
 
-// Substitua 'frutas' pelo nome exato da sua tabela no banco de dados, se for diferente
 const nomeTabela = 'usuarios'; 
 
 async function buscar() {
