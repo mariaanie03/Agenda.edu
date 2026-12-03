@@ -853,6 +853,93 @@ async function abrirModalAgendar(turmaId, item = null) {
 function editarAgendamento(item) { abrirModalAgendar(item.turma_id, item); }
 
 
+// 1. Função que abre a lista de alunos da turma em um Modal
+async function abrirModalGerenciarAlunos(turmaId, nomeTurma) {
+    // Cria o modal via JavaScript
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.innerHTML = `
+        <div class="login-card fade-in" style="max-width: 500px; display: flex; flex-direction: column; max-height: 85vh;">
+            <h3 style="color: var(--dark-green); margin-bottom: 5px; text-align: center;">👥 Gerenciar Alunos</h3>
+            <p style="text-align:center; font-size:0.85rem; color:#666; margin-bottom:15px; font-weight:bold;">${nomeTurma}</p>
+            
+            <div id="lista-alunos-modal" class="lista-simples" style="overflow-y: auto; flex-grow: 1; margin-bottom: 15px; padding-right: 5px; min-height: 150px;">
+                <p style="text-align:center; font-size:0.85rem; color:#666; margin-top:20px;">Carregando alunos...</p>
+            </div>
+            
+            <button type="button" id="btn-fechar-modal-alunos" class="btn-cancelar">Fechar</button>
+        </div>
+    `;
+    document.body.appendChild(overlay);
+
+    const containerLista = overlay.querySelector('#lista-alunos-modal');
+    
+    // Função interna para buscar e desenhar os alunos
+    const carregarAlunos = async () => {
+        const { data: alunos, error } = await _supabase
+            .from('turma_alunos')
+            .select('aluno_id, usuarios(nome)')
+            .eq('turma_id', turmaId)
+            .order('usuarios(nome)', { ascending: true }); // Ordena por nome
+            
+        if (error) {
+            containerLista.innerHTML = `<p style="color:red; font-size:0.85rem; text-align:center;">Erro ao carregar alunos.</p>`;
+            return;
+        }
+
+        if (!alunos || alunos.length === 0) {
+            containerLista.innerHTML = `<p style="font-size:0.85rem; color:#666; text-align:center; margin-top:20px;">Nenhum aluno matriculado nesta turma no momento.</p>`;
+            return;
+        }
+
+        containerLista.innerHTML = alunos.map(a => `
+            <div style="padding:12px; border:1px solid #eee; font-size:0.9rem; border-radius:8px; display:flex; justify-content:space-between; align-items:center; background:#fafcf8; margin-bottom:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span>👤</span> <b>${a.usuarios.nome}</b>
+                </div>
+                <button onclick="removerAlunoPeloModal(${turmaId}, ${a.aluno_id}, '${a.usuarios.nome.replace(/'/g, "\\'")}')" title="Remover aluno" style="border:none; background:none; cursor:pointer; font-size: 1.1rem; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.2)';" onmouseout="this.style.transform='scale(1)';">
+                    🗑️
+                </button>
+            </div>
+        `).join('');
+    };
+
+    await carregarAlunos();
+
+    // Guardamos a função de recarregar no modal para atualizar a lista após deletar
+    overlay.carregarAlunos = carregarAlunos;
+
+    // Fechar Modal
+    overlay.querySelector('#btn-fechar-modal-alunos').onclick = () => overlay.remove();
+}
+
+// 2. Função que processa a exclusão e atualiza o Modal
+async function removerAlunoPeloModal(turmaId, alunoId, nomeAluno) {
+    const confirmou = await mostrarConfirmacao(
+        `Tem certeza de que deseja remover o(a) estudante "${nomeAluno}" da turma?`, 
+        "Remover Estudante"
+    );
+
+    if (confirmou) {
+        const { error } = await _supabase.from('turma_alunos').delete().eq('turma_id', turmaId).eq('aluno_id', alunoId);
+        
+        if (error) {
+            await mostrarAlerta("Erro ao remover aluno: " + error.message, "Erro");
+        } else {
+            await mostrarAlerta("Estudante removido com sucesso.", "Sucesso");
+            
+            // Pega o modal de alunos (que está aberto por baixo do aviso) e recarrega a lista dele
+            const modaisAbertos = document.querySelectorAll('.modal-overlay');
+            const modalAlunos = modaisAbertos[modaisAbertos.length - 1]; 
+            if (modalAlunos && modalAlunos.carregarAlunos) {
+                modalAlunos.carregarAlunos();
+            }
+        }
+    }
+}
+
+
+
 // =========================================================
 // 5. MÓDULO ALUNO 
 // =========================================================
@@ -969,8 +1056,7 @@ async function renderizarAluno() {
         </div>`).join('');
 }
 
-// Nova função para processar a saída do aluno da turma
-// Substitua a função sairDaTurma existente por esta:
+// Função para processar a saída do aluno da turma
 async function sairDaTurma(relacaoId, nomeTurma) {
     // Substituímos o mostrarAlerta + window.confirm pela nova função
     const confirmou = await mostrarConfirmacao(
@@ -991,93 +1077,7 @@ async function sairDaTurma(relacaoId, nomeTurma) {
     }
 }
 
-
-// 1. Função que abre a lista de alunos da turma em um Modal
-async function abrirModalGerenciarAlunos(turmaId, nomeTurma) {
-    // Cria o modal via JavaScript
-    const overlay = document.createElement('div');
-    overlay.className = 'modal-overlay';
-    overlay.innerHTML = `
-        <div class="login-card fade-in" style="max-width: 500px; display: flex; flex-direction: column; max-height: 85vh;">
-            <h3 style="color: var(--dark-green); margin-bottom: 5px; text-align: center;">👥 Gerenciar Alunos</h3>
-            <p style="text-align:center; font-size:0.85rem; color:#666; margin-bottom:15px; font-weight:bold;">${nomeTurma}</p>
-            
-            <div id="lista-alunos-modal" class="lista-simples" style="overflow-y: auto; flex-grow: 1; margin-bottom: 15px; padding-right: 5px; min-height: 150px;">
-                <p style="text-align:center; font-size:0.85rem; color:#666; margin-top:20px;">Carregando alunos...</p>
-            </div>
-            
-            <button type="button" id="btn-fechar-modal-alunos" class="btn-cancelar">Fechar</button>
-        </div>
-    `;
-    document.body.appendChild(overlay);
-
-    const containerLista = overlay.querySelector('#lista-alunos-modal');
-    
-    // Função interna para buscar e desenhar os alunos
-    const carregarAlunos = async () => {
-        const { data: alunos, error } = await _supabase
-            .from('turma_alunos')
-            .select('aluno_id, usuarios(nome)')
-            .eq('turma_id', turmaId)
-            .order('usuarios(nome)', { ascending: true }); // Ordena por nome
-            
-        if (error) {
-            containerLista.innerHTML = `<p style="color:red; font-size:0.85rem; text-align:center;">Erro ao carregar alunos.</p>`;
-            return;
-        }
-
-        if (!alunos || alunos.length === 0) {
-            containerLista.innerHTML = `<p style="font-size:0.85rem; color:#666; text-align:center; margin-top:20px;">Nenhum aluno matriculado nesta turma no momento.</p>`;
-            return;
-        }
-
-        containerLista.innerHTML = alunos.map(a => `
-            <div style="padding:12px; border:1px solid #eee; font-size:0.9rem; border-radius:8px; display:flex; justify-content:space-between; align-items:center; background:#fafcf8; margin-bottom:8px;">
-                <div style="display:flex; align-items:center; gap:8px;">
-                    <span>👤</span> <b>${a.usuarios.nome}</b>
-                </div>
-                <button onclick="removerAlunoPeloModal(${turmaId}, ${a.aluno_id}, '${a.usuarios.nome.replace(/'/g, "\\'")}')" title="Remover aluno" style="border:none; background:none; cursor:pointer; font-size: 1.1rem; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.2)';" onmouseout="this.style.transform='scale(1)';">
-                    🗑️
-                </button>
-            </div>
-        `).join('');
-    };
-
-    await carregarAlunos();
-
-    // Guardamos a função de recarregar no modal para atualizar a lista após deletar
-    overlay.carregarAlunos = carregarAlunos;
-
-    // Fechar Modal
-    overlay.querySelector('#btn-fechar-modal-alunos').onclick = () => overlay.remove();
-}
-
-// 2. Função que processa a exclusão e atualiza o Modal
-async function removerAlunoPeloModal(turmaId, alunoId, nomeAluno) {
-    const confirmou = await mostrarConfirmacao(
-        `Tem certeza de que deseja remover o(a) estudante "${nomeAluno}" da turma?`, 
-        "Remover Estudante"
-    );
-
-    if (confirmou) {
-        const { error } = await _supabase.from('turma_alunos').delete().eq('turma_id', turmaId).eq('aluno_id', alunoId);
-        
-        if (error) {
-            await mostrarAlerta("Erro ao remover aluno: " + error.message, "Erro");
-        } else {
-            await mostrarAlerta("Estudante removido com sucesso.", "Sucesso");
-            
-            // Pega o modal de alunos (que está aberto por baixo do aviso) e recarrega a lista dele
-            const modaisAbertos = document.querySelectorAll('.modal-overlay');
-            const modalAlunos = modaisAbertos[modaisAbertos.length - 1]; 
-            if (modalAlunos && modalAlunos.carregarAlunos) {
-                modalAlunos.carregarAlunos();
-            }
-        }
-    }
-}
-
-
+// Função para Entrar na Turma (Para uso do Aluno)
 function abrirModalEntrarTurma() {
     const clone = document.getElementById('tpl-modal-entrar-turma').content.cloneNode(true);
     document.body.appendChild(clone);
@@ -1128,7 +1128,7 @@ function abrirModalEntrarTurma() {
     };
 }
 
-async function verMateriaisAluno(id, nomeTurma, nomeProf) {
+ async function verMateriaisAluno(id, nomeTurma, nomeProf) {
     carregarTela('tpl-materiais-aluno');
     document.getElementById('txt-m-nome').innerText = nomeTurma;
     document.getElementById('txt-m-prof').innerText = `Prof. ${nomeProf}`;
@@ -1515,7 +1515,7 @@ document.addEventListener('click', (e) => {
 
 
 // =========================================================
-// LÓGICA DO MENU DROPDOWN (OPÇÕES DA TURMA)
+// 8. LÓGICA DO MENU DROPDOWN (OPÇÕES DA TURMA)
 // =========================================================
 
 function abrirMenuTurma(event, turmaId) {
