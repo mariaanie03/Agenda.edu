@@ -35,9 +35,9 @@
         <main id="conteudo-principal"></main>
     </div>
 
-    <!-- TELAS / TEMPLATES -->
+    <!-- A PARTIR DESSA PARTE SERÃO INICIADAS AS TELAS / TEMPLATES -->
 
-    <!-- HOME / BEM-VINDO  -->
+    <!-- HOME -->
    <template id="tpl-home">
     <div class="home-layout fade-in">
         <div class="home-texto">
@@ -50,7 +50,7 @@
             </div>
         </div>
         <div id="home-card-dinamico" class="home-card-preview">
-            <!-- Conteúdo dinâmico -->
+            <!-- Aqui o Conteúdo Será dinâmico -->
         </div>
     </div>
 </template>
@@ -176,7 +176,6 @@
                 <span style="font-size:0.75rem; text-transform:uppercase; color:#666; letter-spacing:1px;">CORRIGIR CRONOGRAMAS</span>
                 <h2 id="txt-g-nome" style="font-size: 2rem; color: var(--dark-green);"></h2>
             </div>
-            <!-- Botão de Nova Atividade removido desta tela conforme solicitado -->
         </div>
         
         <div class="gestao-container-professor" style="grid-template-columns: 1fr 1fr;">
@@ -186,7 +185,7 @@
                 <div id="res-cronograma" class="lista-simples"></div>
             </section>
 
-            <!-- BLOCO 2: ALUNOS (Aparece após selecionar o cronograma) -->
+            <!-- BLOCO 2: ALUNOS (Essa parte só aparecerá após selecionar o cronograma) -->
             <section class="card-gestao" style="border-top-color: #f39c12;">
                 <h3 id="titulo-coluna-alunos">👥 Alunos da Turma</h3>
                 <div id="res-alunos" class="lista-simples">
@@ -327,7 +326,7 @@
     </template>
 
 
-    <!-- MODAL ENTRAR EM TURMA (ESTUDANTE) -->
+    <!-- MODAL ENTRAR EM TURMA (PARA ESTUDANTE) -->
 <template id="tpl-modal-entrar-turma">
     <div class="modal-overlay">
         <div class="login-card fade-in" style="max-width: 420px;">
@@ -374,7 +373,7 @@
 
 
 
-    <!-- MODAL DETALHES E ENTREGA (ALUNO) -->
+    <!-- MODAL DETALHES E ENTREGA (DESTINADO PARA ENVIO DO ALUNO) -->
     <template id="tpl-modal-detalhes-agendamento">
         <div class="modal-overlay">
             <div class="login-card fade-in" style="max-width: 500px; max-height: 90vh; overflow-y: auto;">
