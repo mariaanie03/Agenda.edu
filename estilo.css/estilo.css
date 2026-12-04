@@ -157,7 +157,7 @@ main:has(.dashboard), main:has(.home-layout) {
     border: 1px solid #eaeaea;
 }
 
-/* Cartões de Login / Cadastro (Imagens 2, 3, 4, 6) */
+/* Cartões de Login */
 .login-card {
     background: white; 
     padding: 40px; 
@@ -277,7 +277,7 @@ main:has(.dashboard), main:has(.home-layout) {
     gap: 5px;
 }
 
-/* Modais */
+/* Estilização dos Modais */
 .modal-overlay {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: rgba(13, 46, 26, 0.45); backdrop-filter: blur(3px);
@@ -531,6 +531,7 @@ footer {
 /* =========================================================
    SELETOR DE PALETA DE CORES FIXAS
    ========================================================= 
+NÃO ESTÁ SENDO UTILIZADO
 
 .seletor-tema-box {
     margin-top: auto; 
@@ -835,23 +836,24 @@ aside {
     flex-direction: column;
     min-height: calc(100vh - 81px);
 }
-
-/* =======================================
-   AJUSTE CORRETO PARA CELULAR (MOBILE)
-   ======================================= */
+    /*
+ =======================================
+   AJUSTE CORRETO PARA CELULAR (MOBILE
+   ======================================= 
 @media (max-width: 768px) {
     .box-tema-inferior {
-        margin-top: 15px; /* Remove o espaçamento gigante */
+        margin-top: 15px;  Remove o espaçamento gigante 
         padding: 10px;
         border-top: none;
     }
     
-    /* ESTA É A CORREÇÃO: Remove a altura forçada do menu no celular */
+     ESTA É A CORREÇÃO: Remove a altura forçada do menu no celular 
     aside {
         min-height: auto !important; 
         height: auto;
     }
 }
+*/
 
 /* =========================================================
    MENU DROPDOWN DE OPÇÕES DA TURMA (TELA PROFESSOR)
