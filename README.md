@@ -42,3 +42,8 @@ Este projeto foi desenvolvido utilizando as seguintes tecnologias:
 * **Hospedagem / Deploy:** Netlify(https://https://agendaedu.netlify.app).
 
 ---
+
+
+
+OBS.: A PASTA DE IMAGENS É DIRECIONADAS PARA SALVAMENTO DE POSSÍVEIS LOGOS.
+      OS ARQUIVOS ESTÃO COMENTADOS PARA QUE SEJA POSSÍVEL ENTENDER O QUE CADA LINHA SIGNIFICA.
